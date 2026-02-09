@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a href="/server/public/index.html">Login</a>
+    <form id="loginForm">
+        <h2>Вход</h2>
+        <input type="text" name="login" placeholder="Логин" required minlength="6">
+        <input type="password" name="password" placeholder="Пароль" required minlength="8">
+        <button type="submit">Войти</button>
+        <div id="message"></div>
+    </form>
+
+    <script>
+        document.getElementById('loginForm').onsubmit=async e=>{
+            e.preventDefault();
+            const data=Object.fromEntries(new FormData(e.target));
+            const msg=document.getElementById('message');
+            
+            try {
+                const res=await fetch('/login', {
+                    method:'POST',
+                    headers:{'Content-Type':'application/json'},
+                    body:JSON.stringify(data)
+                });
+                const result=await res.json();
+                msg.textContent = res.ok ? '✅ Вход успешен!' : '❌ '+result.error;
+                if(res.ok) document.getElementById('loginForm').reset();
+            } catch(e) {
+                msg.textContent='❌ Ошибка сети';
+            }
+        };
+    </script>
+</body>
+</html>
